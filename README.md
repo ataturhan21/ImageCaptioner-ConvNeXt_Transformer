@@ -1,11 +1,16 @@
 # Image Captioning with ConvNeXt and a Transformer
 
+**Live demo:** https://ataturhan21.github.io/ImageCaptioner-ConvNeXt_Transformer/ (a recorded training run)
+
+Each claim and its proof: [What is proven](docs/what-is-proven.md).
+
 A PyTorch research notebook that generates image captions with a pretrained ConvNeXt Small image encoder and a custom Transformer decoder. It covers Flickr8k data preparation, model training, hyperparameter experiments, checkpointing, and greedy caption generation.
 
 **[Open the notebook](Caption%20Generation%20Project.ipynb)** · **[Flickr8k dataset](https://www.kaggle.com/datasets/adityajn105/flickr8k)**
 
 ## Contents
 
+- [Start with 1 command](#start-with-1-command)
 - [Architecture](#architecture)
 - [Experiments](#experiments)
 - [Saved results](#saved-results)
@@ -14,6 +19,16 @@ A PyTorch research notebook that generates image captions with a pretrained Conv
 - [Evaluation note](#evaluation-note)
 - [Regression checks](#regression-checks)
 - [Copyright](#copyright)
+
+## Start with 1 command
+
+```bash
+git clone https://github.com/ataturhan21/ImageCaptioner-ConvNeXt_Transformer.git
+cd ImageCaptioner-ConvNeXt_Transformer
+./start.sh
+```
+
+It needs only [uv](https://docs.astral.sh/uv/getting-started/installation/) and an internet connection for the libraries and the pretrained image encoder. It draws 80 pictures of colored shapes, trains the notebook's model on 64 of them on the CPU, and writes captions for 8 new ones. The recorded run trained for 341 seconds on a Mac; it needs no Kaggle account.
 
 ## Architecture
 
@@ -76,7 +91,7 @@ The notebook also shows 5 test images with their reference and generated caption
    ```
 
 5. Run the preparation and model-definition cells, then train the model. The **Hyper Parameter Optimization** cell is optional; the later configuration cell initializes the model and optimizers independently.
-6. Load the trained checkpoint and run the prediction cells to inspect captions. The checkpoint is loaded onto the selected device, so a GPU-trained checkpoint also loads on a CPU-only machine.
+6. Load the trained checkpoint and run the prediction cells to inspect captions. The loading cell puts the checkpoint on the selected device (`map_location`).
 
 ### Dependencies
 
@@ -84,7 +99,7 @@ The notebook imports PyTorch, torchvision, Transformers, torchmetrics, TensorBoa
 
 The saved outputs came from a Kaggle notebook with a Tesla T4 GPU, Python 3.10, and torch 2.1.2 (from the saved install output and notebook metadata).
 
-For local Jupyter use, obtain the dataset separately and update the dataset, split, and checkpoint paths. CUDA is selected when available; otherwise the model uses the CPU. The repository does not include a dependency lockfile or a verified current environment.
+For local Jupyter use, obtain the dataset separately and update the dataset, split, and checkpoint paths. CUDA is selected when available; otherwise the model uses the CPU. `demo.py` names the exact versions of a set that runs on the CPU with Python 3.12.
 
 ## Outputs
 
@@ -111,7 +126,7 @@ python -m unittest discover -s tests -v
 
 Captions are truncated with BOS/EOS preserved and padded to a fixed batch length. Causal and padding masks both use boolean blocked positions, so padding is not converted into a positive attention bias.
 
-The checks cover score alignment, stable evaluation references, fixed caption lengths, and causal/padding mask semantics. Source checks also confirm that every code cell parses, the encoder optimizers use the encoder learning rate, generation passes the causal mask, and the checkpoint loads with `map_location`. They use NumPy tensor doubles, pandas, and small Pillow images. Actual PyTorch runtime behavior, caption quality, and full training have not been validated by these checks. The read-only GitHub Actions workflow runs the same checks without model downloads.
+The checks cover score alignment, stable evaluation references, fixed caption lengths, and causal/padding mask semantics. Source checks also confirm that every code cell parses, the encoder optimizers use the encoder learning rate, generation passes the causal mask, and the checkpoint loads with `map_location`. They use NumPy tensor doubles, pandas, and small Pillow images. Caption quality and full training on Flickr8k have not been validated by these checks. The read-only GitHub Actions workflow runs them, and in a second job `./start.sh`, which trains the real PyTorch model on drawn pictures.
 
 ## Copyright
 
